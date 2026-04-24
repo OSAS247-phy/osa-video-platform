@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>OSA – Stream, Share, Connect</title>
+    <!-- Font Awesome 6 (Free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts: Inter & system-like modern sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #0f0f0f;
+            color: #f1f1f1;
+            overflow-x: hidden;
+        }
+
+        /* Scrollbar custom (modern) */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e1e1e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3a3a3a;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #5a5a5a;
+        }
+
+        /* App container */
+        .app {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ========= HEADER (YouTube-like) ========= */
+        .header {
+            background-color: #0f0f0f;
+            padding: 0.5rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #272727;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .menu-btn {
+            background: transparent;
+            border: none;
+            color: #f1f1f1;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+        .menu-btn:hover {
+            background: #272727;
+        }
+
+        .logo {
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+        .logo-osa {
+            color: #ff3e3e;
+            background: linear-gradient(135deg, #ff3e3e, #ff8c00);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 4px rgba(255,60,60,0.2);
+        }
+        .logo-tm {
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #aaa;
+        }
+
+        /* search bar */
+        .search-container {
+            flex: 0 1 auto;
+            display: flex;
+            align-items: center;
+            max-width: 600px;
+            width: 40%;
+            background: #121212;
+            border: 1px solid #303030;
+            border-radius: 40px;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+        .search-container:focus-within {
+            border-color: #1c62b9;
+        }
+        .search-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 0.7rem 1rem;
+            color: white;
+            font-size: 0.9rem;
+            outline: none;
+        }
+        .search-btn {
+            background: #222;
+            border: none;
+            color: #f1f1f1;
+            padding: 0.7rem 1.2rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 1rem;
+        }
+        .search-btn:hover {
+            background: #3a3a3a;
+        }
+
+        /* header icons */
+        .header-icons {
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+        }
+        .icon-btn {
+            background: transparent;
+            border: none;
+            color: #f1f1f1;
+            font-size: 1.3rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        .icon-btn:hover {
+            background: #272727;
+        }
+        .avatar {
+            background: #2b6e9b;
+            border-radius: 50%;
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        /* Layout: sidebar + main */
+        .main-layout {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Sidebar (collapsible) */
+        .sidebar {
+            width: 240px;
+            background-color: #0f0f0f;
+            overflow-y: auto;
+            transition: width 0.2s ease;
+            border-right: 1px solid #272727;
+            padding: 1rem 0.5rem;
+            flex-shrink: 0;
+        }
+        .sidebar.closed {
+            width: 72px;
+        }
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            padding: 0.6rem 1rem;
+            border-radius: 10px;
+            margin: 2px 0;
+            cursor: pointer;
+            transition: background 0.2s;
+            color: #e5e5e5;
+        }
+        .sidebar-item:hover {
+            background: #272727;
+        }
+        .sidebar-item.active {
+            background: #2a2a2a;
+            font-weight: 500;
+        }
+        .sidebar-item i {
+            width: 24px;
+            font-size: 1.3rem;
+            text-align: center;
+        }
+        .sidebar.closed .sidebar-item span:not(.icon-only) {
+            display: none;
+        }
+        .sidebar.closed .sidebar-item {
+            justify-content: center;
+            gap: 0;
+        }
+        .sidebar.closed .sidebar-item i {
+            margin: 0;
+        }
+
+        /* main content (video grid) */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem 1.8rem;
+            background: #0a0a0a;
+        }
+
+        /* video grid feed */
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.8rem;
+        }
+        .video-card {
+            cursor: pointer;
+            transition: transform 0.15s ease;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #0f0f0f;
+        }
+        .video-card:hover {
+            transform: scale(1.01);
+        }
+        .thumbnail {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background-color: #1e1e1e;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+        .thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .video-details {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 0.7rem;
+            padding: 0 0.2rem;
+        }
+        .channel-avatar {
+            width: 36px;
+            height: 36px;
+            background: #3a3a3a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+            background: linear-gradient(145deg, #ff6a4b, #c73d1e);
+        }
+        .video-meta {
+            flex: 1;
+        }
+        .video-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            line-height: 1.3rem;
+            margin-bottom: 0.3rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .channel-name {
+            font-size: 0.75rem;
+            color: #aaa;
+            margin: 0.2rem 0;
+        }
+        .video-stats {
+            font-size: 0.7rem;
+            color: #8a8a8a;
+        }
+
+        /* Player modal (lightbox style) */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.94);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(4px);
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: #0f0f0f;
+            width: 90%;
+            max-width: 1100px;
+            border-radius: 24px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            max-height: 90vh;
+            animation: fadeUp 0.2s ease;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(15px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        .video-player-container {
+            background: #000;
+            position: relative;
+        }
+        .video-player-container iframe {
+            width: 100%;
+            aspect-ratio: 16/9;
+            border: none;
+        }
+        .modal-info {
+            padding: 1rem 1.5rem;
+            background: #111;
+        }
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+        .modal-stats {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.8rem;
+            color: #aaa;
+            margin-bottom: 0.5rem;
+        }
+        .modal-desc {
+            color: #ccc;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+        .close-modal {
+            position: absolute;
+            top: 16px;
+            right: 24px;
+            background: rgba(0,0,0,0.6);
+            border: none;
+            font-size: 1.8rem;
+            color: white;
+            cursor: pointer;
+            border-radius: 50%;
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.1s;
+        }
+        .close-modal:hover {
+            background: #222;
+        }
+
+        /* utility */
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            color: #aaa;
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 700px) {
+            .sidebar {
+                display: none;
+            }
+            .content {
+                padding: 1rem;
+            }
+            .video-grid {
+                gap: 1rem;
+            }
+        }
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            padding: 2rem 0 1rem;
+            color: #5a5a5a;
+            border-top: 1px solid #222;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <!-- Header -->
+    <div class="header">
+        <div class="logo-area">
+            <button class="menu-btn" id="sidebarToggleBtn"><i class="fas fa-bars"></i></button>
+            <div class="logo">
+                <span class="logo-osa">OSA</span>
+                <span class="logo-tm">™</span>
+            </div>
+        </div>
+        <div class="search-container">
+            <input type="text" class="search-input" id="searchInput" placeholder="Search videos...">
+            <button class="search-btn" id="searchBtn"><i class="fas fa-search"></i></button>
+        </div>
+        <div class="header-icons">
+            <button class="icon-btn"><i class="fas fa-video"></i></button>
+            <button class="icon-btn"><i class="fas fa-bell"></i></button>
+            <div class="avatar">O</div>
+        </div>
+    </div>
+
+    <div class="main-layout">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-item active" data-filter="all">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </div>
+            <div class="sidebar-item" data-filter="trending">
+                <i class="fas fa-fire"></i>
+                <span>Trending</span>
+            </div>
+            <div class="sidebar-item" data-filter="music">
+                <i class="fas fa-music"></i>
+                <span>Music</span>
+            </div>
+            <div class="sidebar-item" data-filter="gaming">
+                <i class="fas fa-gamepad"></i>
+                <span>Gaming</span>
+            </div>
+            <div class="sidebar-item" data-filter="tech">
+                <i class="fas fa-microchip"></i>
+                <span>Tech</span>
+            </div>
+            <div class="sidebar-item" data-filter="subs">
+                <i class="fas fa-users"></i>
+                <span>Subscriptions</span>
+            </div>
+        </div>
+
+        <!-- main content grid -->
+        <div class="content" id="contentArea">
+            <div class="video-grid" id="videoGrid"></div>
+            <footer>© 2025 OSA — Stream, Share & Connect. All content for demo.</footer>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for video player -->
+<div id="videoModal" class="modal">
+    <div class="modal-content">
+        <button class="close-modal" id="closeModalBtn">&times;</button>
+        <div class="video-player-container">
+            <iframe id="modalIframe" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <div class="modal-info">
+            <div class="modal-title" id="modalTitle">Video Title</div>
+            <div class="modal-stats">
+                <span id="modalChannel">OSA Originals</span>
+                <span id="modalViews">1.2M views</span>
+                <span id="modalDate">2 days ago</span>
+            </div>
+            <div class="modal-desc" id="modalDesc">Description will appear here. Enjoy OSA content curated for you.</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- DATABASE: videos like youtube style ----------
+    const videoLibrary = [
+        {
+            id: 1,
+            title: "OSA Live: Future of Streaming 2025",
+            channel: "OSA Originals",
+            views: "1.2M views",
+            date: "3 days ago",
+            category: "trending,tech",
+            duration: "12:34",
+            thumbnail: "https://picsum.photos/id/20/320/180", // tech conference
+            videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=0", // placeholder demo but functional 
+            desc: "Join us as we discuss the future of video platforms, AI integration, and creator economy. OSA leads the next wave."
+        },
+        {
+            id: 2,
+            title: "OSA Sessions: Indie Vibes Mix",
+            channel: "OSA Music",
+            views: "892K views",
+            date: "1 week ago",
+            category: "music,trending",
+            thumbnail: "https://picsum.photos/id/29/320/180",
+            videoUrl: "https://www.youtube.com/embed/jfKfPfyJRdk?autoplay=0",
+            desc: "Chill indie playlist for deep work and relaxation. Original OSA session."
+        },
+        {
+            id: 3,
+            title: "Next-Gen Graphics: OSA Tech Review",
+            channel: "OSA Tech Lab",
+            views: "460K views",
+            date: "2 weeks ago",
+            category: "tech,gaming",
+            thumbnail: "https://picsum.photos/id/0/320/180",
+            videoUrl: "https://www.youtube.com/embed/9bZkp7q19f0?autoplay=0",
+            desc: "Deep dive into latest GPUs and real-time ray tracing. Performance benchmarks."
+        },
+        {
+            id: 4,
+            title: "Epic Battle Royale Highlights",
+            channel: "OSA Gaming",
+            views: "2.1M views",
+            date: "5 days ago",
+            category: "gaming,trending",
+            thumbnail: "https://picsum.photos/id/104/320/180",
+            videoUrl: "https://www.youtube.com/embed/kJQP7kiw5Fk?autoplay=0",
+            desc: "Clutch moments, insane plays. Best of OSA Gaming monthly."
+        },
+        {
+            id: 5,
+            title: "How to Start Vlogging - OSA Academy",
+            channel: "OSA Creators",
+            views: "318K views",
+            date: "1 month ago",
+            category: "tech,subs",
+            thumbnail: "https://picsum.photos/id/26/320/180",
+            videoUrl: "https://www.youtube.com/embed/SfLV8hD7zX4?autoplay=0",
+            desc: "Tips for beginner content creators. Gear, lighting, storytelling."
+        },
+        {
+            id: 6,
+            title: "Lofi Beats to Study / Relax",
+            channel: "OSA LoFi",
+            views: "5.6M views",
+            date: "2 months ago",
+            category: "music",
+            thumbnail: "https://picsum.photos/id/22/320/180",
+            videoUrl: "https://www.youtube.com/embed/5qap5aO4i9A?autoplay=0",
+            desc: "Beats to chill / study to. OSA Relaxation hour."
+        },
+        {
+            id: 7,
+            title: "OSA Awards 2025 Highlights",
+            channel: "OSA Events",
+            views: "3.2M views",
+            date: "2 weeks ago",
+            category: "trending",
+            thumbnail: "https://picsum.photos/id/36/320/180",
+            videoUrl: "https://www.youtube.com/embed/YQHsXMglC9A?autoplay=0",
+            desc: "Best moments from the first OSA creator awards."
+        },
+        {
+            id: 8,
+            title: "Building a Startup: OSA Diaries",
+            channel: "OSA Originals",
+            views: "243K views",
+            date: "4 days ago",
+            category: "tech,subs",
+            thumbnail: "https://picsum.photos/id/48/320/180",
+            videoUrl: "https://www.youtube.com/embed/TcMBFSGVi1c?autoplay=0",
+            desc: "Behind the scenes of OSA's journey. Honest conversation."
+        }
+    ];
+
+    // Extra helper to generate random but consistent channel avatar
+    function getChannelAvatar(channelName) {
+        const letter = channelName.charAt(0).toUpperCase();
+        return letter;
+    }
+
+    // Render video grid based on filter & search query
+    let currentFilter = "all";   // all, trending, music, gaming, tech, subs
+    let searchQuery = "";
+
+    function getFilteredVideos() {
+        let filtered = [...videoLibrary];
+        // filter by category
+        if (currentFilter !== "all") {
+            if (currentFilter === "trending") {
+                filtered = filtered.filter(v => v.category.includes("trending"));
+            } else if (currentFilter === "subs") {
+                filtered = filtered.filter(v => v.category.includes("subs"));
+            } else {
+                filtered = filtered.filter(v => v.category.includes(currentFilter));
+            }
+        }
+        // search by title or channel
+        if (searchQuery.trim() !== "") {
+            const q = searchQuery.trim().toLowerCase();
+            filtered = filtered.filter(v => v.title.toLowerCase().includes(q) || v.channel.toLowerCase().includes(q));
+        }
+        return filtered;
+    }
+
+    function renderVideos() {
+        const grid = document.getElementById("videoGrid");
+        const videos = getFilteredVideos();
+        if (videos.length === 0) {
+            grid.innerHTML = `<div class="no-results"><i class="fas fa-video-slash"></i> No videos found. Try another search or filter.</div>`;
+            return;
+        }
+        grid.innerHTML = videos.map(video => `
+            <div class="video-card" data-id="${video.id}">
+                <div class="thumbnail">
+                    <img src="${video.thumbnail}" alt="${video.title}" loading="lazy">
+                </div>
+                <div class="video-details">
+                    <div class="channel-avatar">${getChannelAvatar(video.channel)}</div>
+                    <div class="video-meta">
+                        <div class="video-title">${escapeHtml(video.title)}</div>
+                        <div class="channel-name">${escapeHtml(video.channel)}</div>
+                        <div class="video-stats">${video.views} • ${video.date}</div>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+
+        // attach click listeners to each card
+        document.querySelectorAll('.video-card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                const id = parseInt(card.getAttribute('data-id'));
+                const video = videoLibrary.find(v => v.id === id);
+                if (video) openModal(video);
+            });
+        });
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // Modal Logic
+    const modal = document.getElementById("videoModal");
+    const modalIframe = document.getElementById("modalIframe");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalChannel = document.getElementById("modalChannel");
+    const modalViews = document.getElementById("modalViews");
+    const modalDate = document.getElementById("modalDate");
+    const modalDesc = document.getElementById("modalDesc");
+
+    function openModal(video) {
+        modalTitle.innerText = video.title;
+        modalChannel.innerText = video.channel;
+        modalViews.innerText = video.views;
+        modalDate.innerText = video.date;
+        modalDesc.innerText = video.desc;
+        // embed youtube with modest branding and autoplay? optional, start with muted autoplay? not forced to avoid browser policy, but no autoplay by default
+        // but we can add &autoplay=1 for better experience? we do ! we'll add autoplay=1 but not too intrusive: 
+        let videoUrl = video.videoUrl;
+        if (videoUrl.includes("?")) {
+            videoUrl += "&autoplay=1";
+        } else {
+            videoUrl += "?autoplay=1";
+        }
+        // but we have to avoid cross-origin issues? these are standard youtube embed urls from demo.
+        modalIframe.src = videoUrl;
+        modal.classList.add("active");
+        document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+        modal.classList.remove("active");
+        modalIframe.src = ""; // stop video
+        document.body.style.overflow = "";
+    }
+
+    // side bar toggle
+    const sidebar = document.getElementById("sidebar");
+    const toggleBtn = document.getElementById("sidebarToggleBtn");
+    toggleBtn.addEventListener("click", () => {
+        sidebar.classList.toggle("closed");
+    });
+
+    // filter logic via sidebar items
+    const sidebarItems = document.querySelectorAll(".sidebar-item");
+    sidebarItems.forEach(item => {
+        item.addEventListener("click", () => {
+            // update active style
+            sidebarItems.forEach(i => i.classList.remove("active"));
+            item.classList.add("active");
+            const filterVal = item.getAttribute("data-filter");
+            if (filterVal) currentFilter = filterVal;
+            else currentFilter = "all";
+            renderVideos();
+        });
+    });
+
+    // search functionality
+    const searchInput = document.getElementById("searchInput");
+    const searchBtn = document.getElementById("searchBtn");
+    function performSearch() {
+        searchQuery = searchInput.value;
+        renderVideos();
+    }
+    searchBtn.addEventListener("click", performSearch);
+    searchInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") performSearch();
+    });
+
+    // reset active side highlighter when using search
+    function resetSidebarActiveToHome() {
+        sidebarItems.forEach(i => i.classList.remove("active"));
+        const homeItem = Array.from(sidebarItems).find(i => i.getAttribute("data-filter") === "all");
+        if (homeItem) homeItem.classList.add("active");
+        currentFilter = "all";
+    }
+
+    // optional: on search, we want to keep filter consistent but if search changes, we preserve filter but we can also intentionally not reset.
+    // but better UX: search does not reset filter. However, we modify performSearch to not reset active but preserve filter.
+    // but if user want to go back home they click home. thats fine.
+
+    // Modal close events
+    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeModal();
+    });
+
+    // Initial load
+    renderVideos();
+
+    // small customization: change active home on load
+    // additional dynamic updates. perfect.
+    // also set some random nice style: For better demo, we also add mini tooltip
+    console.log("OSA platform ready — like YouTube but named OSA");
+</script>
+</body>
+</html>
